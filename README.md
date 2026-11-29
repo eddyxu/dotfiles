@@ -14,7 +14,8 @@ cd ~/work/dotfiles
 
 `install.sh` is safe to rerun. It uses Homebrew and `Brewfile` on macOS and apt
 on Ubuntu for packages including Starship. It also installs Oh My Zsh and Rust
-and sets up the configs below. Existing real files at symlink destinations are
+(plus `tree-sitter-cli` via cargo on Ubuntu, which nvim-treesitter needs) and
+sets up the configs below. Existing real files at symlink destinations are
 moved to `*.bak.<timestamp>`.
 
 | Repo path | Linked to |

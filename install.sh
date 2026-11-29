@@ -74,6 +74,12 @@ if ! command -v rustup >/dev/null && [ ! -d "$HOME/.cargo" ]; then
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-update-default-toolchain
 fi
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+
+# --- tree-sitter CLI (nvim-treesitter needs >= 0.26.1; apt's is older, brew's is fine) ---
+if [ "$OS" = Linux ] && [ ! -x "$HOME/.cargo/bin/tree-sitter" ]; then
+  cargo install --locked tree-sitter-cli
+fi
+
 # --- Config files ---
 link _gitconfig   "$HOME/.gitconfig"
 link _tmux.conf   "$HOME/.tmux.conf"

@@ -1,5 +1,5 @@
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
 	vim.fn.system({
 		"git",
 		"clone",
@@ -72,7 +72,15 @@ vim.o.softtabstop = 4
 vim.o.tabstop = 4
 vim.api.nvim_create_autocmd({ "BufWritePre" }, {
 	pattern = "*",
-	command = [[:%s/\s\+$//e]],
+	callback = function()
+		-- skip read-only / special buffers (E21), and keep cursor + search register intact
+		if not vim.bo.modifiable then
+			return
+		end
+		local view = vim.fn.winsaveview()
+		vim.cmd([[keeppatterns %s/\s\+$//e]])
+		vim.fn.winrestview(view)
+	end,
 })
 
 vim.keymap.set("n", "<c-c>", "<ESC>:Neotree toggle<cr>")
