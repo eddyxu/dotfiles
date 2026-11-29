@@ -75,9 +75,8 @@ if ! command -v rustup >/dev/null && [ ! -d "$HOME/.cargo" ]; then
 fi
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 # --- Config files ---
-link _gitconfig  "$HOME/.gitconfig"
-link _tmux.conf  "$HOME/.tmux.conf"
-link .config/nvim    "$HOME/.config/nvim"
-link .config/ghostty "$HOME/.config/ghostty"
+link _gitconfig   "$HOME/.gitconfig"
+link _tmux.conf   "$HOME/.tmux.conf"
+link .config/nvim "$HOME/.config/nvim"
 
 echo "Done. Open a new terminal; start nvim once to install plugins."

@@ -1,6 +1,6 @@
 # dotfiles
 
-Personal config for zsh, git, tmux, neovim and Ghostty.
+Personal config for zsh, git, tmux and neovim.
 
 ## New machine
 
@@ -23,7 +23,6 @@ moved to `*.bak.<timestamp>`.
 | `_gitconfig` | `~/.gitconfig` |
 | `_tmux.conf` | `~/.tmux.conf` (tuned for claude/codex over ssh) |
 | `.config/nvim` | `~/.config/nvim` |
-| `.config/ghostty` | `~/.config/ghostty` |
 
 `vim/` is the legacy plain-vim setup (`vim/set_vim.sh`); not installed by default.
 
