@@ -11,15 +11,21 @@ if not vim.loop.fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
+-- Scope: light editing of config files (lua, toml, yaml, json, shell, markdown).
+-- No LSP / completion / snippets; those were for writing code and have been removed.
 require("lazy").setup({
 	-- style
-	"arcticicestudio/nord-vim",
 	{ "catppuccin/nvim", name = "catppuccin", priority = 1000 },
 	{
-		'nvim-lualine/lualine.nvim',
-		dependencies = { 'nvim-tree/nvim-web-devicons' }
+		"nvim-lualine/lualine.nvim",
+		dependencies = { "nvim-tree/nvim-web-devicons" },
 	},
-	-- UI / General
+	{
+		"nanozuki/tabby.nvim",
+		event = "VimEnter",
+		dependencies = "nvim-tree/nvim-web-devicons",
+	},
+	-- navigation
 	{
 		"nvim-neo-tree/neo-tree.nvim",
 		branch = "v3.x",
@@ -27,23 +33,16 @@ require("lazy").setup({
 			"nvim-lua/plenary.nvim",
 			"nvim-tree/nvim-web-devicons",
 			"MunifTanjim/nui.nvim",
-			-- "3rd/image.nvim", -- Optional image support in preview window: See `# Preview Mode` for more information
-		}
-	},
-	{
-		'nanozuki/tabby.nvim',
-		event = 'VimEnter',
-		dependencies = 'nvim-tree/nvim-web-devicons',
+		},
 	},
 	{
 		"ibhagwan/fzf-lua",
-		-- optional for icon support
 		dependencies = { "nvim-tree/nvim-web-devicons" },
 		config = function()
-			-- calling `setup` is optional for customization
 			require("fzf-lua").setup({})
-		end
+		end,
 	},
+	-- syntax highlighting for config formats
 	{
 		"nvim-treesitter/nvim-treesitter",
 		branch = "main",
@@ -51,7 +50,7 @@ require("lazy").setup({
 		build = ":TSUpdate",
 		config = function()
 			-- main branch: parsers are built with the tree-sitter CLI (brew "tree-sitter-cli")
-			require("nvim-treesitter").install({ "lua", "vim", "vimdoc", "rust", "python", "bash", "dockerfile", "json", "markdown" })
+			require("nvim-treesitter").install({ "lua", "vim", "vimdoc", "bash", "json", "toml", "yaml", "markdown" })
 			vim.api.nvim_create_autocmd("FileType", {
 				callback = function(args)
 					if pcall(vim.treesitter.start, args.buf) then
@@ -59,37 +58,6 @@ require("lazy").setup({
 					end
 				end,
 			})
-		end
-	},
-	{ "tpope/vim-fugitive" },
-	-- Lsp
-	{ "williamboman/mason.nvim" },
-	{ 'williamboman/mason-lspconfig.nvim' },
-	{
-		'VonHeikemen/lsp-zero.nvim',
-		branch = 'v3.x'
-	},
-	{ 'neovim/nvim-lspconfig' },
-	{ 'onsails/lspkind.nvim' },
-	{ 'L3MON4D3/LuaSnip' },
-	{ 'hrsh7th/cmp-nvim-lsp' },
-	{ 'hrsh7th/cmp-path' },
-	{ 'hrsh7th/nvim-cmp' },
-	{ 'hrsh7th/cmp-nvim-lsp-signature-help' },
-	{ 'saadparwaiz1/cmp_luasnip' },
-	-- Copilot
-	-- Rust
-	{
-		'mrcjkb/rustaceanvim',
-		version = '^5', -- Recommended
-		lazy = false,
-	},
-	{
-		'saecki/crates.nvim',
-		tag = 'stable',
-		dependencies = { 'nvim-lua/plenary.nvim' },
-		config = function()
-			require('crates').setup()
 		end,
 	},
 })
@@ -112,135 +80,13 @@ vim.keymap.set("n", "<c-c>", "<ESC>:Neotree toggle<cr>")
 -- style
 vim.opt.showtabline = 2
 vim.opt.termguicolors = true
---- vim.cmd.colorscheme('nord')
-vim.cmd.colorscheme "catppuccin"
+vim.cmd.colorscheme("catppuccin")
 require("lualine").setup({
-	options = { theme = 'nord' }
+	options = { theme = "nord" },
 })
-
 
 -- # fzf
 vim.keymap.set("n", "<c-P>",
 	"<cmd>lua require('fzf-lua').files()<CR>", { silent = true })
 vim.keymap.set("n", "<c-L>",
 	"<cmd>lua require('fzf-lua').live_grep_native()<CR>", { silent = true })
-require('fzf-lua').setup({ 'fzf-native' })
-
--- Autocomplete
-local cmp = require('cmp')
-local luasnip = require('luasnip')
-local lspkind = require('lspkind')
-
-local cmp_has_words_before = function()
-	local line, col = unpack(vim.api.nvim_win_get_cursor(0))
-	return col ~= 0 and vim.api.nvim_buf_get_lines(0, line - 1, line, true)[1]:sub(col, col):match("%s") == nil
-end
-
-cmp.setup({
-	window = {
-		completion = cmp.config.window.bordered(),
-		documentation = cmp.config.window.bordered()
-	},
-	mapping = cmp.mapping.preset.insert({
-		["<Up>"] = cmp.mapping.select_prev_item(),
-		["<Down>"] = cmp.mapping.select_next_item(),
-		["<Tab>"] =
-			cmp.mapping(function(fallback)
-					if cmp.visible()
-					then
-						cmp.select_next_item()
-					elseif luasnip.expand_or_jumpable() then
-						luasnip
-							.expand_or_jump()
-					elseif cmp_has_words_before()
-					then
-						cmp.complete()
-					else
-						fallback()
-					end
-				end,
-				{ "i", "s" }),
-		['<CR>'] = cmp.mapping.confirm({ select = true }),
-	}),
-	snippet = {
-		expand = function(args)
-			require('luasnip').lsp_expand(args.body)
-		end,
-	},
-	sources = cmp.config.sources(
-		{ name = "copilot", group_index = 2 },
-		{ name = 'nvim_lsp_signature_help' },
-		{ name = 'nvim_lsp' },
-		{ name = 'luasnip' },
-		{ name = 'buffer', keyword_length = 3 },
-		{ name = 'path' }
-	),
-	formatting = {
-		format = lspkind.cmp_format({
-			mode = "symbol_text",
-			menu = ({
-				buffer = "[BUF]",
-				nvim_lsp = "[LSP]",
-				luasnip = "[SNIP]",
-				nvim_lua = "[LUA]",
-				path = "[PATH]",
-				nvim_lsp_signature_help = "[SIG]",
-			})
-		}),
-	}
-})
--- gray
-vim.api.nvim_set_hl(0, 'CmpItemAbbrDeprecated', { bg = 'NONE', strikethrough = true, fg = '#808080' })
--- blue
-vim.api.nvim_set_hl(0, 'CmpItemAbbrMatch', { bg = 'NONE', fg = '#569CD6' })
-vim.api.nvim_set_hl(0, 'CmpItemAbbrMatchFuzzy', { link = 'CmpIntemAbbrMatch' })
--- light blue
-vim.api.nvim_set_hl(0, 'CmpItemKindVariable', { bg = 'NONE', fg = '#9CDCFE' })
-vim.api.nvim_set_hl(0, 'CmpItemKindInterface', { link = 'CmpItemKindVariable' })
-vim.api.nvim_set_hl(0, 'CmpItemKindText', { link = 'CmpItemKindVariable' })
--- pink
-vim.api.nvim_set_hl(0, 'CmpItemKindFunction', { bg = 'NONE', fg = '#C586C0' })
-vim.api.nvim_set_hl(0, 'CmpItemKindMethod', { link = 'CmpItemKindFunction' })
--- front
-vim.api.nvim_set_hl(0, 'CmpItemKindKeyword', { bg = 'NONE', fg = '#D4D4D4' })
-vim.api.nvim_set_hl(0, 'CmpItemKindProperty', { link = 'CmpItemKindKeyword' })
-vim.api.nvim_set_hl(0, 'CmpItemKindUnit', { link = 'CmpItemKindKeyword' })
-
-local capabilities = require('cmp_nvim_lsp').default_capabilities()
-
-
--- #### LSP ###
-
--- install lsp automatically via mason
-require("mason").setup()
-require("mason-lspconfig").setup({
-	ensure_installed = { "lua_ls", "rust_analyzer", "pyright", "ruff", "clangd" }
-})
-
-local lsp_zero = require('lsp-zero') -- lsp default
-lsp_zero.on_attach(function(client, bufnr)
-	lsp_zero.default_keymaps({ buffer = bufnr })
-	lsp_zero.buffer_autoformat()
-end)
-lsp_zero.set_sign_icons({
-	error = '✘',
-	warn = '▲',
-	hint = '⚑',
-	info = '»'
-})
-
--- rust
-local bufnr = vim.api.nvim_get_current_buf()
-vim.keymap.set(
-	"n",
-	"<leader>a",
-	function()
-		vim.cmd.RustLsp('codeAction')
-	end,
-	{ silent = true, buffer = bufnr }
-)
-
--- python
-local on_attach_ruff = function(client, bufnr)
-	client.server_capabilities.hoverProvider = false
-end
