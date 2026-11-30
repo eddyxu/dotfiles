@@ -53,10 +53,6 @@ fi
 [ -f ~/.zshrc.local ] && source ~/.zshrc.local
 
 eval "$(starship init zsh)"
-export BAT_THEME='Visual Studio Dark+'
-export AWS_PAGER=""
-
-export RUSTCFLAGS="-C target-cpu=native"
 
 # Lazy-load nvm to keep interactive shell startup fast
 export NVM_DIR="$HOME/.nvm"
@@ -71,5 +67,3 @@ if [ -s "$NVM_DIR/nvm.sh" ]; then
   done
   unset _cmd
 fi
-# Added by Antigravity CLI installer
-export PATH="/Users/lei/.local/bin:$PATH"
