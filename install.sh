@@ -57,9 +57,13 @@ if [ "$OS" = Darwin ]; then
 elif [ "$OS" = Linux ]; then
   sudo apt update -y
   sudo apt install -y zsh tmux git curl clang cmake protobuf-compiler unzip \
-    pkg-config libssl-dev fzf fd-find ripgrep bat starship
+    pkg-config libssl-dev fzf fd-find ripgrep bat starship git-filter-repo awscli
   command -v nvim >/dev/null || sudo snap install nvim --classic
   [ "$(basename "$SHELL")" = zsh ] || sudo chsh -s "$(command -v zsh)" "$(whoami)"
+  # Ubuntu renames fd -> fdfind and bat -> batcat; expose the usual names
+  mkdir -p "$HOME/.local/bin"
+  command -v fd      >/dev/null || ln -sfn "$(command -v fdfind)" "$HOME/.local/bin/fd"
+  command -v bat     >/dev/null || ln -sfn "$(command -v batcat)" "$HOME/.local/bin/bat"
 fi
 
 # --- Oh My Zsh ---
