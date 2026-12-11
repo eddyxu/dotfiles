@@ -25,8 +25,6 @@ moved to `*.bak.<timestamp>`.
 | `_tmux.conf` | `~/.tmux.conf` (tuned for claude/codex over ssh) |
 | `.config/nvim` | `~/.config/nvim` |
 
-`vim/` is the legacy plain-vim setup (`vim/set_vim.sh`); not installed by default.
-
 ## Zsh on multiple machines
 
 Edit `_zshrc` for settings you want on every machine. `~/.zshrc` is a regular
