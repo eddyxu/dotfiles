@@ -18,7 +18,6 @@ source $ZSH/oh-my-zsh.sh
 
 # --- fzf ---
 export FZF_DEFAULT_COMMAND='fd --type f -E .git -E vendor -E venv -E node_modules -E build -E target -E spark-warehouse -E .benchmarks -E "*.lance"'
-[[ -f ~/.fzf.zsh ]] && source ~/.fzf.zsh
 
 # --- aws completion (wherever awscli installed it) ---
 if aws_completer=$(command -v aws_completer 2>/dev/null); then
